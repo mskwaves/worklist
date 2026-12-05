@@ -1,8 +1,16 @@
 import sqlite3
 import os
+import sys
 from datetime import date
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tasks.db")
+
+def get_base_dir():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+DB_PATH = os.path.join(get_base_dir(), "tasks.db")
 
 _conn = None
 
