@@ -1,3 +1,5 @@
+"""Главное окно приложения WorkList."""
+
 import sys
 import os
 import db
@@ -18,6 +20,8 @@ os.chdir(base_path)
 
 
 class MainWindow(QMainWindow):
+    """Список задач, поиск, темы и фокус-таймер."""
+
     def __init__(self):
         super().__init__()
         self.is_dark_theme = True
@@ -82,6 +86,7 @@ class MainWindow(QMainWindow):
         self.load_tasks_from_db()
 
     def add_row_to_list(self, row):
+        """Добавить строку из базы в список задач."""
         item = QListWidgetItem(f"[{row['priority']}] {row['text']}")
         item.setData(Qt.ItemDataRole.UserRole, row["id"])
         item.setData(Qt.ItemDataRole.UserRole + 1, row["priority"])
@@ -89,16 +94,19 @@ class MainWindow(QMainWindow):
         self.task_list.addItem(item)
 
     def load_tasks_from_db(self):
+        """Загрузить активные задачи при запуске."""
         for row in db.load_tasks():
             self.add_row_to_list(row)
 
     def filter_tasks(self):
+        """Перерисовать список по строке поиска."""
         query = self.search_field.text().strip()
         self.task_list.clear()
         for row in db.search_tasks(query):
             self.add_row_to_list(row)
 
     def add_task(self):
+        """Добавить задачу из поля ввода в базу и список."""
         text = self.input_field.text()
         if not text:
             return
@@ -112,6 +120,7 @@ class MainWindow(QMainWindow):
         self.input_field.clear()
 
     def delete_task_action(self):
+        """Удалить выбранную задачу после подтверждения."""
         item = self.task_list.currentItem()
         if not item:
             QMessageBox.warning(self, "Ошибка", "Выберите задачу для удаления")
@@ -131,6 +140,7 @@ class MainWindow(QMainWindow):
             self.task_list.takeItem(row)
 
     def complete_task_action(self):
+        """Перенести выбранную задачу в архив."""
         item = self.task_list.currentItem()
         if not item:
             QMessageBox.warning(self, "Ошибка", "Выберите задачу, чтобы отметить выполненной")
@@ -140,10 +150,12 @@ class MainWindow(QMainWindow):
             self.task_list.takeItem(self.task_list.row(item))
 
     def open_archive(self):
+        """Открыть окно архива."""
         window = ArchiveWindow(self)
         window.exec()
 
     def save_csv_action(self):
+        """Сохранить текущие задачи в CSV."""
         path, _ = QFileDialog.getSaveFileName(self, "Сохранить задачи", f"tasks.csv", "CSV (*.csv)")
         if not path:
             return
@@ -159,6 +171,7 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "Готово", f"Сохранено {self.task_list.count()} задач")
 
     def open_file_action(self):
+        """Загрузить задачи из CSV или TXT."""
         file_name, _ = QFileDialog.getOpenFileName(self, "Открыть файл", "", "CSV и TXT (*.csv *.txt)")
         if not file_name:
            return
@@ -186,6 +199,7 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "Готово", f"Загружено {added} задач")
 
     def edit_task_action(self, item):
+        """Отредактировать задачу по двойному клику."""
         current_text = item.data(Qt.ItemDataRole.UserRole + 2) or item.text()
         dialog = EditDialog(current_text, self)
         if dialog.exec():
@@ -199,6 +213,7 @@ class MainWindow(QMainWindow):
             item.setData(Qt.ItemDataRole.UserRole + 2, new_text)
 
     def load_qss(self, filepath):
+        """Прочитать файл стилей."""
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 return f.read()
@@ -207,6 +222,7 @@ class MainWindow(QMainWindow):
             return ""
 
     def toggle_theme(self):
+        """Переключить тёмную и светлую темы."""
         self.is_dark_theme = not self.is_dark_theme
         if self.is_dark_theme:
             self.setStyleSheet(self.load_qss("styles/dark.qss"))
@@ -215,6 +231,7 @@ class MainWindow(QMainWindow):
         self.update_icons()
 
     def update_icons(self):
+        """Обновить иконки под текущую тему."""
         theme = "dark" if self.is_dark_theme else "light"
 
         self.add_button.setIcon(QIcon(f"icons/add_{theme}.png"))
@@ -226,6 +243,7 @@ class MainWindow(QMainWindow):
         self.setWindowIcon(QIcon(f"icons/to-do-list_{theme}.png"))
 
     def focus_mode(self):
+        """Запустить или остановить фокус-режим."""
         if not self.task_list.currentItem():
             QMessageBox.warning(self, "Ошибка", "Выберите задачу для фокуса!")
             return
@@ -254,6 +272,7 @@ class MainWindow(QMainWindow):
         self.timer.start(1000)
 
     def update_timer(self):
+        """Обновить таймер и снять блокировку по завершении."""
         self.time_left -= 1
         minutes = self.time_left // 60
         seconds = self.time_left % 60

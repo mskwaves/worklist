@@ -1,7 +1,11 @@
+"""Диалог редактирования текста задачи."""
+
 from PyQt6.QtWidgets import QDialog, QLineEdit, QPushButton, QVBoxLayout
 
 
 class EditDialog(QDialog):
+    """Форма для изменения текста выбранной задачи."""
+
     def __init__(self, current_text, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Редактировать задачу")
@@ -23,5 +27,6 @@ class EditDialog(QDialog):
         self.setLayout(layout)
 
     def get_text(self):
+        """Вернуть введённый текст."""
         return self.input_text.text()
 

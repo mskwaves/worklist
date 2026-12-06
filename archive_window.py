@@ -1,3 +1,5 @@
+"""Окно со списком выполненных задач."""
+
 from PyQt6.QtWidgets import (
     QDialog,
     QLabel,
@@ -11,6 +13,8 @@ import db
 
 
 class ArchiveWindow(QDialog):
+    """Показать задачи, перенесённые в архив."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Архив")
@@ -30,6 +34,7 @@ class ArchiveWindow(QDialog):
         self.load_archive()
 
     def load_archive(self):
+        """Заполнить список строками из таблицы archive."""
         rows = db.load_archive()
         self.title_label.setText(f"Выполненные задачи — {len(rows)}")
         for row in rows:

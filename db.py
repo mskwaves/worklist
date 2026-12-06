@@ -1,3 +1,5 @@
+"""Работа с базой данных SQLite: задачи и архив."""
+
 import sqlite3
 import os
 import sys
@@ -5,6 +7,7 @@ from datetime import date
 
 
 def get_base_dir():
+    """Вернуть папку с базой: рядом с exe или со скриптом."""
     if getattr(sys, "frozen", False):
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +19,7 @@ _conn = None
 
 
 def get_conn():
+    """Вернуть общее соединение с базой, создав его при первом вызове."""
     global _conn
     if _conn is None:
         _conn = sqlite3.connect(DB_PATH)
@@ -24,6 +28,7 @@ def get_conn():
 
 
 def init_db():
+    """Создать таблицы и обновить старую схему базы."""
     conn = get_conn()
     conn.execute(
         """
@@ -73,6 +78,7 @@ def search_tasks(query):
 
 
 def add_task(text, priority):
+    """Добавить задачу и вернуть её id."""
     conn = get_conn()
     cur = conn.execute(
         "INSERT INTO tasks (text, text_lower, priority) VALUES (?, ?, ?)",
@@ -83,6 +89,7 @@ def add_task(text, priority):
 
 
 def delete_task(task_id):
+    """Удалить задачу навсегда."""
     conn = get_conn()
     conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     conn.commit()
@@ -112,6 +119,7 @@ def load_archive():
 
 
 def update_task(task_id, text, priority):
+    """Обновить текст и приоритет задачи."""
     conn = get_conn()
     conn.execute(
         "UPDATE tasks SET text = ?, text_lower = ?, priority = ? WHERE id = ?",
